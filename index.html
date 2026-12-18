@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WORLD NATIONS — Online Strategy</title>
+<style>
+:root{--bg:#06101b;--panel:#0b1827;--panel2:#102237;--line:#294661;--text:#edf6ff;--muted:#8fa6bd;--cyan:#31c7f0;--red:#e15b72;--green:#49d18c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 13px}button.primary{background:#087ea7;border-color:#28c6ef}.hidden{display:none!important}.screen{min-height:100dvh}.center{display:flex;align-items:center;justify-content:center;padding:18px}.hero{width:min(780px,100%);text-align:center}.logo{font-size:clamp(30px,8vw,64px);font-weight:950;letter-spacing:2px}.sub{color:var(--muted);margin:8px 0 30px}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:auto}.menu button{padding:16px;font-weight:800}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}.modal{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}.box{width:min(760px,96vw);max-height:92dvh;overflow:auto;background:var(--panel);border:1px solid #3b607b;border-radius:15px;padding:17px}.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field input,.field select{background:#071421;color:white;border:1px solid var(--line);padding:11px;border-radius:9px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.rooms{display:grid;gap:8px}.room{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0d1e30}.room button{margin-top:7px}.players{display:grid;gap:7px}.player{display:flex;justify-content:space-between;padding:10px;border:1px solid #24415a;border-radius:9px}.flag{font-size:25px}.nationGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:52dvh;overflow:auto;padding-right:2px}.nation{width:100%;text-align:left}.nation.selected{outline:2px solid var(--cyan);background:#12415a}.muted{color:var(--muted)}.pill{font-size:11px;padding:4px 7px;border-radius:20px;background:#173650}.danger{background:#542438;border-color:#8f3f56}.ok{background:#124532;border-color:#277e5a}
+.app{height:100dvh;display:flex;flex-direction:column}.top{height:62px;display:flex;align-items:center;gap:9px;padding:7px 10px;background:#091624;border-bottom:1px solid #20374e;flex-shrink:0}.top .brand{font-weight:950;letter-spacing:1px;white-space:nowrap}.stats{display:flex;gap:6px;overflow:auto;flex:1}.stat{white-space:nowrap;padding:7px 9px;background:#0d1c2d;border:1px solid #20374e;border-radius:8px;font-size:12px}.main{display:flex;flex:1;min-height:0}.map{flex:1;position:relative;min-width:0;background:#071522}.map canvas{width:100%;height:100%;display:block}.side{width:350px;background:#0a1725;border-left:1px solid #20374e;display:flex;flex-direction:column}.tabs{display:flex;overflow:auto}.tabs button{border:0;border-radius:0;background:transparent;white-space:nowrap}.tabs .active{color:var(--cyan);border-bottom:2px solid var(--cyan)}.panel{padding:12px;overflow:auto}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{background:#091927;border:1px solid #1c354d;border-radius:9px;padding:9px}.bar{height:6px;background:#182d42;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan)}.chat{border-bottom:1px solid #20374e;padding:8px 0}.chatbox{display:flex;gap:6px}.chatbox input{flex:1;background:#071421;border:1px solid var(--line);color:white;padding:9px;border-radius:8px}
+html,body{max-width:100%;overflow-x:hidden}.top{overflow:hidden}.top>*{flex-shrink:0}.top .stats{flex:1 1 0;min-width:0}.modal{overflow:hidden}.box{max-width:100%}.field select{width:100%}
+@media(max-width:760px){.menu{grid-template-columns:1fr}.top .brand,.top .pill{display:none}.top .stats .stat:nth-child(n+5){display:none}.top button{padding:8px 9px;font-size:13px}.main{flex-direction:column}.map{flex:0 0 36dvh;min-height:170px;width:100%}.side{width:100%;flex:1 1 0;min-height:0;border-left:0;border-top:1px solid #20374e}.panel{padding:10px}.box{padding:14px}}
+h4{margin:12px 0 6px}.side{min-height:0}.tabs{flex-shrink:0}.panel{flex:1;min-height:0}.chatpanel{display:flex;flex-direction:column;overflow:hidden}.chatlog{flex:1;min-height:0;overflow-y:auto;padding-right:4px;word-break:break-word}.chatbox{flex-shrink:0;padding-top:8px}.dm{margin:5px 0;padding:6px 9px;border-radius:9px;background:#13293d;max-width:85%;word-break:break-word}.dm.mine{margin-left:auto;background:#0e5573}.rk{font-size:34px;font-weight:900;text-align:center;padding:14px;border-radius:12px;border:2px solid var(--line);margin:10px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal" class="modal hidden"><div id="box" class="box"></div></div>
+<script>
+const nations=[
+['KR','대한민국','🇰🇷','서울',51.7,1.71,78,82,91,68,86,72,44,5000],
+['JP','일본','🇯🇵','도쿄',124.5,4.2,88,86,94,73,84,58,35,6200],
+['CN','중국','🇨🇳','베이징',1409,18.5,92,95,88,92,73,90,88,12000],
+['US','미국','🇺🇸','워싱턴 D.C.',340,28.8,98,96,99,99,79,96,99,20000],
+['RU','러시아','🇷🇺','모스크바',144,2.0,72,75,78,90,68,87,98,8000],
+['DE','독일','🇩🇪','베를린',84,4.5,91,93,94,70,88,63,52,7000],
+['IN','인도','🇮🇳','뉴델리',1450,3.9,80,76,83,86,70,94,78,8500],
+['BR','브라질','🇧🇷','브라질리아',216,2.2,74,72,73,65,67,99,84,5200],
+['GB','영국','🇬🇧','런던',68,3.6,86,80,95,76,85,55,60,6100],
+['FR','프랑스','🇫🇷','파리',68,3.1,84,82,92,78,76,80,66,5800],
+['AU','호주','🇦🇺','캔버라',27,1.8,79,74,90,72,84,92,96,5200],
+['CA','캐나다','🇨🇦','오타와',41,2.2,83,78,91,75,86,95,94,5600],
+['MX','멕시코','🇲🇽','멕시코시티',131,1.8,71,70,78,62,69,88,81,3800],
+['ID','인도네시아','🇮🇩','자카르타',282,1.5,68,67,76,64,72,91,73,3600],
+['TR','튀르키예','🇹🇷','앙카라',86,1.3,75,73,79,77,71,82,69,3300],
+['SA','사우디아라비아','🇸🇦','리야드',35,1.1,81,70,77,80,67,58,100,4200],
+['IR','이란','🇮🇷','테헤란',92,0.4,64,66,74,78,61,79,88,2500],
+['ES','스페인','🇪🇸','마드리드',49,1.7,78,75,88,68,84,90,72,4100],
+['IT','이탈리아','🇮🇹','로마',59,2.3,80,81,90,69,82,85,68,4500],
+['PL','폴란드','🇵🇱','바르샤바',37,0.9,70,74,83,76,78,78,63,2900],
+['NL','네덜란드','🇳🇱','암스테르담',18,1.2,87,86,94,61,89,72,61,3200],
+['SE','스웨덴','🇸🇪','스톡홀름',11,0.6,85,79,96,65,91,78,82,2800],
+['EG','이집트','🇪🇬','카이로',116,0.4,61,63,67,70,58,82,75,1900],
+['ZA','남아프리카공화국','🇿🇦','프리토리아',63,0.4,60,65,71,64,62,76,70,1700],
+['NG','나이지리아','🇳🇬','아부자',238,0.25,52,55,61,59,54,79,58,1300],
+['AR','아르헨티나','🇦🇷','부에노스아이레스',46,0.6,64,61,72,58,65,93,76,1800],
+['CL','칠레','🇨🇱','산티아고',20,0.3,72,68,80,61,79,87,77,1600],
+['UA','우크라이나','🇺🇦','키이우',39,0.2,58,62,76,73,59,83,65,1500],
+['PK','파키스탄','🇵🇰','이슬라마바드',255,0.37,57,60,68,79,55,80,62,1800],
+['VN','베트남','🇻🇳','하노이',101,0.48,66,70,78,67,76,86,64,2100]
+].map((x,i)=>({id:x[0],name:x[1],flag:x[2],capital:x[3],pop:x[4],gdp:x[5],eco:x[6],ind:x[7],tech:x[8],mil:x[9],stab:x[10],food:x[11],energy:x[12],cash:x[13],x:([0.769,0.837,0.693,0.209,0.572,0.492,0.636,0.303,0.423,0.447,0.84,0.171,0.27,0.775,0.528,0.646,0.578,0.472,0.515,0.537,0.559,0.48,0.347,0.418,0.38,0.594,0.713,0.662,0.352,0.718][i] ?? (.15+((i*37)%70)/100)),y:([0.4,0.422,0.352,0.399,0.218,0.288,0.437,0.658,0.273,0.356,0.26,0.321,0.52,0.492,0.545,0.621,0.608,0.638,0.372,0.456,0.306,0.2,0.732,0.692,0.39,0.522,0.448,0.535,0.281,0.587][i] ?? (.22+((i*29)%55)/100))}));
+window.addEventListener('error',e=>{try{toast('⚠ 오류: '+e.message)}catch{}});window.addEventListener('unhandledrejection',e=>{try{toast('⚠ 오류: '+(e.reason&&e.reason.message||e.reason))}catch{}});
+const state={screen:'home',room:null,me:null,selected:null,rooms:[],messages:[],wars:[],alliances:[],proposals:[],dms:[],warLog:[],playerName:'',paused:false,date:2032,day:1,tab:'nation'};
+try{state.playerName=localStorage.getItem('wn_player_name')||''}catch{}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id), nation=id=>nations.find(n=>n.id===id);
+function open(html){$('box').innerHTML=html;$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+function toast(t){let c=$('toasts');if(!c){c=document.createElement('div');c.id='toasts';c.style='position:fixed;right:12px;left:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:100;pointer-events:none';document.body.append(c)}let d=document.createElement('div');d.textContent=t;d.style='background:#102b41;border:1px solid #39708f;padding:11px 14px;border-radius:9px;max-width:100%';c.append(d);while(c.children.length>4)c.firstChild.remove();setTimeout(()=>d.remove(),4500)}
+function home(){state.screen='home';render()}
+function render(){
+ if(state.screen==='home')$('root').innerHTML=`<div class="screen center"><div class="hero"><div class="logo">WORLD NATIONS</div><div class="sub">온라인 세계 국가전쟁 전략 시뮬레이션</div><div class="menu"><button class="primary" onclick="createRoom()">방 만들기</button><button onclick="joinRoom()">방 참가하기</button><button onclick="settings()">게임 설정</button><button onclick="help()">도움말</button></div></div></div>`;
+ if(state.screen==='lobby')lobby();
+ if(state.screen==='game')game();
+}
+
+function askPlayerName(next){
+ open(`<h2>👤 플레이어 이름</h2>
+ <p class="muted">게임에서 다른 플레이어에게 표시될 이름을 정하세요.</p>
+ <div class="field">플레이어 이름<input id="pname" maxlength="20" placeholder="예: 대한민국황제" value="${esc(state.playerName)}"></div>
+ <button class="primary" onclick="savePlayerName()">확인</button>`);
+ window._afterName=next;
+}
+function savePlayerName(){
+ let name=$('pname').value.trim();
+ if(!name)return toast('플레이어 이름을 입력하세요.');
+ if(name.length>20)return toast('플레이어 이름은 20자 이하로 입력하세요.');
+ state.playerName=name; try{localStorage.setItem('wn_player_name',name)}catch{} closeModal();
+ if(window._afterName==='create') createRoomForm();
+ else if(window._afterName==='join') joinRoomForm();
+}
+function createRoom(){askPlayerName('create')}
+function joinRoom(){askPlayerName('join')}
+function createRoomForm(){open(`<h2>🌐 방 만들기</h2><div class="field">방 이름<input id="rname" value="WORLD WAR"></div><div class="field">최대 인원 수<input id="max" type="number" min="2" max="1000" value="10"></div><div class="field">방 공개 설정<select id="privacy"><option value="public">공개방</option><option value="private">비공개방 (비밀번호)</option></select></div><div class="field">비밀번호<input id="pass" type="password" placeholder="비공개 방만 사용"></div><div class="field">방 코드 (비우면 자동 생성)<input id="rcode" maxlength="10" placeholder="영문/숫자 4~10자" style="text-transform:uppercase"></div><div class="field">게임 속도<select id="speed"><option>1x</option><option>2x</option><option>4x</option></select></div><div class="field"><label><input id="cheat" type="checkbox" checked> 방장 관리자 치트 모드</label></div><button class="primary" id="mbtn" onclick="makeRoom()">방 생성</button>`)}
+async function makeRoom(){
+ let max=Math.max(2,Math.min(1000,parseInt($('max').value)||10));
+ let custom=($('rcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(custom&&custom.length<4)return toast('방 코드는 영문/숫자 4~10자입니다.');
+ if($('privacy').value==='private'&&!$('pass').value)return toast('비공개 방은 비밀번호를 입력하세요.');
+ let myId=Online.genId(),code=custom||Online.genCode();
+ state.room={id:code,name:$('rname').value.trim()||'WORLD WAR',max,privacy:$('privacy').value,pass:$('pass').value,speed:$('speed').value,cheat:$('cheat').checked,host:myId,started:false,players:[{id:myId,name:state.playerName,nation:null,ready:false,host:true}]};
+ state.me=myId;$('mbtn').disabled=true;
+ try{await Online.host(state.room)}catch(err){state.room=null;state.me=null;$('mbtn').disabled=false;return toast(err.message)}
+ closeModal();state.screen='lobby';render();
+}
+function joinRoomForm(){open(`<h2>🔑 방 코드로 참가</h2><p class="muted">플레이어: <b>${esc(state.playerName)}</b></p><div class="field">방 코드<input id="jcode" maxlength="10" placeholder="예: AB12CD" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-size:22px;text-align:center"></div><div class="field">비밀번호 (비공개 방만)<input id="jpass" type="password"></div><div class="grid2"><button class="primary" id="jbtn" onclick="enterRoom()">참가</button><button onclick="closeModal()">취소</button></div>`);setTimeout(()=>{let i=$('jcode');i&&i.focus()},50)}
+async function enterRoom(){
+ let b=$('jbtn');b.disabled=true;
+ try{await Online.join($('jcode').value,$('jpass').value,state.playerName);closeModal();state.screen='lobby';render()}
+ catch(err){toast(err.message);b.disabled=false}
+}
+function copyCode(){try{navigator.clipboard.writeText(state.room.id);toast('방 코드를 복사했습니다.')}catch{toast('방 코드: '+state.room.id)}}
+function lobby(){
+ let r=state.room,p=r.players.find(x=>x.id===state.me);
+ if(!p)return Online.leave();
+ $('root').innerHTML=`<div class="screen center"><div class="hero" style="text-align:left"><div class="row"><div><h1>${esc(r.name)}</h1><div class="muted">${r.privacy==='private'?'🔒 비공개':'🌐 공개'} · ${r.players.length}/${r.max}명 · ${esc(r.speed)}</div></div><button onclick="Online.leave()">나가기</button></div><div class="card row"><div>🔑 방 코드<br><b style="font-size:30px;letter-spacing:6px">${esc(r.id)}</b><br><small class="muted">친구에게 이 코드를 알려주세요${Online.mode==='server'?' · 접속 주소: '+esc(Online.getServer()||location.origin):Online.mode==='solo'?' · ⚠ 이 환경은 다른 사람이 참가할 수 없습니다 (node server.js 로 실행하세요)':' · 같은 브라우저의 다른 탭에서 참가 가능'}</small></div><button onclick="copyCode()">📋 복사</button></div><div class="card"><h3>국가 선택</h3><p class="muted">게임 시작 전까지 국가를 선택할 수 있습니다. 한 국가는 한 플레이어만 선택할 수 있습니다.</p><div class="nationGrid">${nations.map(n=>{let used=r.players.find(x=>x.nation===n.id&&x.id!==state.me);return `<button class="nation ${p.nation===n.id?'selected':''}" ${used||r.started?'disabled':''} onclick="chooseNation('${n.id}')"><span class="flag">${n.flag}</span> <b>${n.name}</b><br><small class="muted">${used?'선택됨':n.capital+' · GDP $'+n.gdp+'T'}</small></button>`}).join('')}</div></div><div class="card"><h3>참가자 <span class="pill">${r.players.length}/${r.max}</span></h3><div class="players">${r.players.map(x=>`<div class="player"><span>${x.host?'👑 ':''}${esc(x.name)} ${x.nation?nation(x.nation).flag+' '+nation(x.nation).name:'—'}</span><span>${x.ready?'✅ 준비':'대기'}</span></div>`).join('')}</div></div><div class="row">${r.started?`<button class="primary" onclick="state.screen='game';render()">게임으로 돌아가기</button>`:`<button onclick="ready()" class="${p.ready?'danger':'ok'}">${p.ready?'준비 취소':'준비'}</button>${p.host?`<button class="primary" onclick="startGame()">게임 시작</button>`:'<span class="muted">방장이 시작할 때까지 대기</span>'}`}</div></div></div>`
+}
+function chooseNation(id){let p=state.room.players.find(x=>x.id===state.me);if(state.room.players.some(x=>x.nation===id&&x.id!==state.me))return toast('이미 다른 플레이어가 선택한 국가입니다.');p.nation=id;p.ready=false;state.selected=id;Online.pushPlayer();render()}
+function ready(){let p=state.room.players.find(x=>x.id===state.me);if(!p.nation)return toast('먼저 국가를 선택하세요.');p.ready=!p.ready;Online.pushPlayer();render()}
+function startGame(){let r=state.room;if(r.players.some(p=>!p.nation||!p.ready))return toast('모든 참가자가 국가를 선택하고 준비해야 합니다.');state.meNation=r.players.find(p=>p.id===state.me).nation;state.selected=state.meNation;Online.hostStart();state.screen='game';render()}
+function game(){
+ let n=nation(state.meNation),s=state.selected?nation(state.selected):n;
+ $('root').innerHTML=`<div class="app"><header class="top"><div class="brand">WORLD NATIONS</div><div>${n.flag}</div><b>${n.name}</b><span class="pill">👤 ${esc(state.playerName)}</span><span class="pill">🔑 ${esc(state.room.id)}</span><div class="stats"><div class="stat">📅 ${state.date}.${state.day}</div><div class="stat">💰 ${n.cash.toLocaleString()}억</div><div class="stat">👥 ${n.pop}M</div><div class="stat">🌾 ${n.food}</div><div class="stat">⚡ ${n.energy}</div><div class="stat">⚔ ${n.mil}</div><div class="stat">🛡 ${n.stab}%</div></div><button onclick="state.screen='lobby';render()">방</button></header><div class="main"><div class="map"><canvas id="canvas"></canvas></div><aside class="side"><nav class="tabs">${[['nation','국가'],['war','전쟁'],['trade','무역'],['diplo','외교'],['chat','채팅']].map(a=>`<button class="${state.tab===a[0]?'active':''}" onclick="tab('${a[0]}')">${a[1]}</button>`).join('')}</nav><div class="panel" id="panel"></div></aside></div></div>`;renderPanel();requestAnimationFrame(draw)}
+function tab(t){state.tab=t;render()}
+function renderPanel(){
+ let n=nation(state.selected),me=nation(state.meNation),p=$('panel');if(!p)return;
+ let fa=document.activeElement;if(fa&&fa.tagName==='SELECT'&&p.contains(fa))return;   // 드롭다운을 연 상태에서는 다시 그리지 않음
+ p.className=state.tab==='chat'?'panel chatpanel':'panel';
+ if(state.tab==='chat'){let lm=state.messages[state.messages.length-1],key='chat:'+state.messages.length+':'+(lm?lm.n+lm.t:'');if(p.dataset.key===key&&$('chatlog'))return;p.dataset.key=key}else p.dataset.key='';
+ if(state.tab==='nation')p.innerHTML=`${nationPicker()}<div class="card"><h2>${n.flag} ${n.name}</h2><p class="muted">수도 ${n.capital} · 인구 ${n.pop}M · GDP $${n.gdp}T</p><div class="grid2">${[['경제력',n.eco],['산업력',n.ind],['기술력',n.tech],['군사력',n.mil],['안정도',n.stab+'%'],['식량',n.food],['에너지',n.energy],['자금',n.cash.toLocaleString()+'억'],['군인 등급',rankLabel(n)]].map(x=>`<div class="metric"><small class="muted">${x[0]}</small><br><b>${x[1]}</b></div>`).join('')}</div></div><div class="card"><h3>외교 행동</h3><div class="grid2"><button onclick="proposeAlliance()">동맹 제안</button><button onclick="declareWar()">선전포고</button><button onclick="trade()">장비/자원 거래</button><button onclick="privateChat()">1:1 대화</button></div></div>`;
+ if(state.tab==='war')p.innerHTML=`<h3>⚔ 전쟁</h3>${selCard(true)}<button class="danger" onclick="declareWar()">⚔ 선전포고</button><h4>진행 중인 전쟁</h4>`+(state.wars.length?state.wars.map(warCard).join(''):'<div class="card">현재 전쟁이 없습니다.</div>')+proposalsHtml(['ceasefire'])+warLogHtml();
+
+ if(state.tab==='trade')p.innerHTML=`<h3>💰 무역</h3>${selCard()}<button class="primary" onclick="trade()">💰 거래 제안하기</button><p class="muted">자금·식량·에너지를 서로 교환하거나 선물합니다. 상대가 플레이어면 수락해야 성사됩니다.</p>${proposalsHtml(['trade'])}`;
+ if(state.tab==='diplo')p.innerHTML=`<h3>🤝 외교</h3>${selCard()}<div class="grid2"><button class="primary" onclick="proposeAlliance()">🤝 동맹 제안</button><button onclick="privateChat()">💬 1:1 대화</button><button onclick="declareWar()">⚔ 선전포고</button><button onclick="trade()">💰 무역</button></div>${alliesHtml()}${proposalsHtml(['alliance'])}`;
+ if(state.tab==='chat'){let iv=$('msg')?$('msg').value:'',hf=document.activeElement&&document.activeElement.id==='msg';
+  p.innerHTML=`<h3 style="margin:0 0 8px">💬 전체 채팅</h3><div class="chatlog" id="chatlog">${state.messages.map(m=>`<div class="chat">${nation(m.n)?nation(m.n).flag+' <b>'+nation(m.n).name+'</b>':''}<br>${esc(m.t)}</div>`).join('')||'<div class="muted">아직 대화가 없습니다.</div>'}</div><div class="chatbox"><input id="msg" maxlength="200" placeholder="메시지 (Enter로 전송)" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">전송</button></div>`;
+  let inp=$('msg');inp.value=iv;if(hf)inp.focus();let cl=$('chatlog');cl.scrollTop=cl.scrollHeight}
+}
+/* ===== 군인 등급 전쟁 ===== */
+const RANKS_ORDER=['희귀','에픽','신화','전설','마스터'],WAR_DAYS=30;
+function defaultRank(n){return '희귀'}   // 모든 나라는 희귀 등급으로 시작
+function rankName(n){return (n.extra&&n.extra.soldier)||defaultRank(n)}
+function rankIdx(n){return RANKS_ORDER.indexOf(rankName(n))+1}
+function rankLabel(n){return rankName(n)+((n.extra&&n.extra.soldier)?'':' (기본)')}
+function warOut(rs,ro,n){let d=rs-ro,m=d>0?1+.25*d:d<0?1+.15*d:1;return m*(.9+n.mil/500)}   // 등급이 1단계 높으면 피해 +25%, 낮으면 -15% (2단계 이상은 즉시 결판)
+const warId=()=>'W'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function matchupText(a,b){let d=rankIdx(a)-rankIdx(b),na=rankName(a),nb=rankName(b);if(a.id===b.id)return '';
+ if(d>=2)return `⚠ 🎖 ${na} vs ${nb}: 2등급 이상 차이 → 전쟁 시 <b>내가 즉시 승리</b>`;
+ if(d<=-2)return `⚠ 🎖 ${na} vs ${nb}: 2등급 이상 차이 → 전쟁 시 <b>내가 즉시 패배</b>`;
+ if(d===1)return `🎖 ${na} vs ${nb}: 내가 1등급 높음 → 더 많은 피해를 줍니다 (유리)`;
+ if(d===-1)return `🎖 ${na} vs ${nb}: 내가 1등급 낮음 → 피해를 덜 줍니다 (불리)`;
+ return `🎖 ${na} vs ${nb}: 같은 등급 → ${WAR_DAYS}일 뒤 국민 피해 통계로 승패 결정`}
+function warResultText(e){let nm=id=>nation(id).name;if(e.reason==='ceasefire')return '🕊 휴전 성립';if(!e.winner)return '🤝 무승부';let lo=e.winner===e.a?e.b:e.a;
+ if(e.reason==='gap')return `${nm(lo)} 즉시 패배 (군인 등급 2단계 이상 차이)`;if(e.reason==='ko')return `${nm(lo)} 항복 (국민 피해 100%)`;return `${nm(e.winner)} 승리 (${e.days}일 결산: 국민 피해가 더 적음)`}
+function announceWar(e){
+ toast('⚔ '+rname(e.a)+' vs '+rname(e.b)+' — '+warResultText(e));
+ let me=state.meNation;if(e.a!==me&&e.b!==me)return;
+ let won=e.winner===me,cf=e.reason==='ceasefire',dr=!e.winner&&!cf,el=$('resPop');
+ if(!el){el=document.createElement('div');el.id='resPop';el.className='modal';el.style.zIndex=80;document.body.append(el)}
+ el.innerHTML=`<div class="box" style="width:min(440px,94vw);text-align:center"><div class="rk" style="color:${cf?'#7fe3d0':dr?'#ccc':won?'#49d18c':'#e15b72'}">${cf?'🕊 휴전':dr?'🤝 무승부':won?'🏆 승리':'💀 패배'}</div><h3>${rname(e.a)} ⚔ ${rname(e.b)}</h3><p class="muted">${warResultText(e)}</p><div class="grid2"><div class="metric">${nation(e.a).flag} 국민 피해<br><b>${e.da}%</b></div><div class="metric">${nation(e.b).flag} 국민 피해<br><b>${e.db}%</b></div></div><p class="muted">🎖 ${e.ra} vs ${e.rb} · ${e.days}일 교전${e.pay?' · 배상금 '+e.pay.toLocaleString()+'억 '+(won?'획득':'지급'):''}</p><button class="primary" style="width:100%" onclick="document.getElementById('resPop').remove()">확인</button></div>`}
+function endWar(w,winner,reason){
+ state.wars=state.wars.filter(x=>x!==w&&!(x.a===w.a&&x.b===w.b));
+ let A=nation(w.a),B=nation(w.b),e={id:warId(),wid:w.id||null,ts:Date.now(),a:w.a,b:w.b,winner:winner||null,reason,da:Math.round(w.da),db:Math.round(w.db),days:w.days||0,ra:rankName(A),rb:rankName(B),pay:0};
+ if(winner){let Lz=nation(winner===w.a?w.b:w.a),Wn=nation(winner),gap=reason==='gap',ko=reason==='ko',pay=Math.floor(Lz.cash*(gap?.15:ko?.2:.08));Lz.cash-=pay;Wn.cash+=pay;Lz.stab=Math.max(0,Lz.stab-(gap?15:8));Lz.mil=Math.max(0,Lz.mil-(gap?8:4));Wn.stab=Math.min(100,Wn.stab+3);e.pay=pay}
+ state.warLog.push(e);if(state.warLog.length>12)state.warLog.splice(0,state.warLog.length-12);
+ announceWar(e);return e}
+function startWar(a,b){if(atWar(a,b))return null;let w={id:warId(),a,b,front:50,da:0,db:0,days:0};state.wars.push(w);let ra=rankIdx(nation(a)),rb=rankIdx(nation(b));if(Math.abs(ra-rb)>=2)endWar(w,ra>rb?a:b,'gap');return w}
+function warTick(){
+ [...state.wars].forEach(w=>{
+  let A=nation(w.a),B=nation(w.b);if(!A||!B){state.wars=state.wars.filter(x=>x!==w);return}
+  let ra=rankIdx(A),rb=rankIdx(B);
+  if(Math.abs(ra-rb)>=2)return endWar(w,ra>rb?w.a:w.b,'gap');          // 등급 2단계 이상 차이: 즉시 결판
+  w.days=(w.days||0)+1;let r=()=>.5+Math.random(),oa=warOut(ra,rb,A),ob=warOut(rb,ra,B);
+  w.db=Math.min(100,+((w.db||0)+oa*r()).toFixed(1));        // 공격국이 입힌 피해 = 방어국 국민 피해
+  w.da=Math.min(100,+((w.da||0)+ob*r()).toFixed(1));
+  if(Math.random()<.2){let ev=2+Math.random()*4;if(Math.random()<oa/(oa+ob))w.db=Math.min(100,+(w.db+ev).toFixed(1));else w.da=Math.min(100,+(w.da+ev).toFixed(1))}   // 결정적 전투(20%): 등급이 높은 쪽이 더 자주 성공
+  w.front=Math.round(Math.max(0,Math.min(100,50+(w.db-w.da)*1.5)));
+  if(w.da>=100||w.db>=100)return endWar(w,w.da>=100&&w.db<100?w.b:w.db>=100&&w.da<100?w.a:null,'ko');
+  if(w.days>=WAR_DAYS){let d=w.da-w.db;return endWar(w,Math.abs(d)<.1?null:d<0?w.a:w.b,'stats')}   // 같은 등급: 결산 때 국민 피해가 적은 쪽 승리
+ })}
+function warCard(w){let me=state.meNation,mine=w.a===me||w.b===me,o=w.a===me?w.b:w.a,A=nation(w.a),B=nation(w.b),lead=w.da<w.db?A:w.db<w.da?B:null;
+ return `<div class="card"><div class="row"><b>${rname(w.a)} ⚔ ${rname(w.b)}</b><span class="pill">${w.days||0}/${WAR_DAYS}일</span></div><p class="muted" style="margin:6px 0">🎖 ${rankName(A)} vs ${rankName(B)} · ${lead&&Math.abs(w.da-w.db)>=2?lead.flag+' '+lead.name+' 우세':'팽팽'}</p><small class="muted">${A.flag} 국민 피해 ${Math.round(w.da)}%</small><div class="bar"><i style="width:${w.da}%;background:var(--red)"></i></div><small class="muted">${B.flag} 국민 피해 ${Math.round(w.db)}%</small><div class="bar"><i style="width:${w.db}%;background:var(--red)"></i></div>${mine?`<button style="margin-top:8px" onclick="proposeCeasefire('${o}')">🕊 휴전 제안</button>`:'<div class="muted" style="margin-top:6px">참전국이 아니라서 휴전을 제안할 수 없습니다.</div>'}</div>`}
+function warLogHtml(){let l=[...state.warLog].reverse().slice(0,6);return l.length?'<h4>📜 최근 전쟁 결과</h4>'+l.map(e=>`<div class="card"><b>${rname(e.a)} ⚔ ${rname(e.b)}</b><div class="muted">${warResultText(e)}<br>국민 피해 ${e.da}% vs ${e.db}% · 🎖 ${e.ra} vs ${e.rb}${e.pay?' · 배상금 '+e.pay.toLocaleString()+'억':''}</div></div>`).join(''):''}
+const rname=id=>{let n=nation(id);return n?n.flag+' '+n.name:id};
+const ownerOf=id=>state.room&&state.room.players.find(p=>p.nation===id);
+function isAlly(a,b){return state.alliances.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))}
+function atWar(a,b){return state.wars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))}
+const RES={cash:'자금(억)',food:'식량',energy:'에너지'},RVAL={cash:1,food:50,energy:50},ST={accepted:'✅ 성사',declined:'❌ 거절',failed:'⚠ 실패',expired:'⌛ 만료',cancelled:'취소'};
+function pickNation(id){state.selected=id;render()}
+function nationPicker(){return `<div class="field" style="margin:0 0 10px"><label class="muted">🌍 대상 국가 선택 (목록 또는 지도)</label><select onchange="pickNation(this.value)">${[...nations].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(n=>`<option value="${n.id}" ${n.id===state.selected?'selected':''}>${n.flag} ${n.name}${n.id===state.meNation?' (내 나라)':''}</option>`).join('')}</select></div>`}
+function selNation(){let n=nation(state.selected);if(!n||n.id===state.meNation){toast('위의 "대상 국가 선택"에서 상대 국가를 먼저 고르세요.');return null}return n}
+function selCard(war){let n=nation(state.selected);if(!n)return'';let me=state.meNation,rel=n.id===me?'내 나라':isAlly(me,n.id)?'🤝 동맹':atWar(me,n.id)?'⚔ 전쟁 중':'중립';return nationPicker()+`<div class="card"><b>${n.flag} ${n.name}</b> · ${rel} · 🎖 ${rankLabel(n)}${n.id!==me&&ownerOf(n.id)?' · 👤 '+esc(ownerOf(n.id).name):n.id!==me?' · 🤖 AI':''}${war&&n.id!==me?`<div class="muted" style="margin-top:6px">${matchupText(nation(me),n)}</div>`:''}</div>`}
+function pdesc(p){let d=p.data;if(p.type==='ceasefire')return `${rname(p.from)} → ${rname(p.to)} · 🕊 휴전 제안`;return p.type==='alliance'?`${rname(p.from)} → ${rname(p.to)} · 🤝 동맹 제안`:`${rname(p.from)} → ${rname(p.to)} · 💰 줄 것 ${d.giveAmt} ${RES[d.give]} / 받을 것 ${d.getAmt} ${RES[d.get]}`}
+function proposalsHtml(types){
+ let me=state.meNation,live=p=>p.status==='pending'&&Date.now()-p.t<300000,T=p=>types.includes(p.type);
+ let inc=state.proposals.filter(p=>T(p)&&p.to===me&&live(p)),out=state.proposals.filter(p=>T(p)&&p.from===me&&live(p)),rec=state.proposals.filter(p=>T(p)&&(p.from===me||p.to===me)&&p.status!=='pending').slice(-5).reverse();
+ return `<h4>📥 받은 제안</h4>${inc.length?inc.map(p=>`<div class="card">${pdesc(p)}<div class="grid2" style="margin-top:8px"><button class="ok" onclick="respond('${p.id}',true)">수락</button><button class="danger" onclick="respond('${p.id}',false)">거절</button></div></div>`).join(''):'<div class="muted">없음</div>'}<h4>📤 보낸 제안</h4>${out.length?out.map(p=>`<div class="card">${pdesc(p)}<div class="muted">상대 응답 대기 중…</div><button onclick="cancelProposal('${p.id}')">취소</button></div>`).join(''):'<div class="muted">없음</div>'}${rec.length?'<h4>최근 결과</h4>'+rec.map(p=>`<div class="muted" style="margin:4px 0">${pdesc(p)} → <b>${ST[p.status]||p.status}</b></div>`).join(''):''}`}
+function alliesHtml(){let me=state.meNation,l=state.alliances.filter(x=>x.a===me||x.b===me).map(x=>x.a===me?x.b:x.a);return `<h4>🤝 동맹국</h4>${l.length?l.map(id=>`<div class="card"><div class="row"><span>${rname(id)}</span></div><div class="grid2" style="margin-top:8px"><button onclick="supportWar('${id}')">🛡 군사 지원 (500억)</button><button class="danger" onclick="breakAlliance('${id}')">동맹 해제</button></div></div>`).join(''):'<div class="muted">없음</div>'}`}
+function addProposal(p){p.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.status='pending';p.t=Date.now();state.proposals.push(p);let pend=state.proposals.filter(x=>x.status==='pending'),done=state.proposals.filter(x=>x.status!=='pending').slice(-20);state.proposals=[...done,...pend];return p}
+function execProposal(p){
+ let A=nation(p.from),B=nation(p.to);
+ if(p.type==='ceasefire'){if(!atWar(A.id,B.id))return '이미 전쟁 중이 아닙니다.';let w=state.wars.find(x=>(x.a===A.id&&x.b===B.id)||(x.a===B.id&&x.b===A.id));endWar(w,null,'ceasefire');return null}
+ if(p.type==='alliance'){if(atWar(A.id,B.id))return '전쟁 중인 국가와는 동맹을 맺을 수 없습니다.';if(!isAlly(A.id,B.id))state.alliances.push({a:A.id,b:B.id});return null}
+ if(p.type==='trade'){let d=p.data;if(A[d.give]<d.giveAmt)return `${A.name}의 ${RES[d.give]}이(가) 부족합니다.`;if(B[d.get]<d.getAmt)return `${B.name}의 ${RES[d.get]}이(가) 부족합니다.`;A[d.give]-=d.giveAmt;B[d.give]+=d.giveAmt;B[d.get]-=d.getAmt;A[d.get]+=d.getAmt;return null}
+ return '알 수 없는 제안'}
+function resolveProposal(p,ok){let msg=null;if(ok){msg=execProposal(p);p.status=msg?'failed':'accepted'}else p.status='declined';return msg}
+function aiDecide(p){if(p.type==='ceasefire')return Math.random()<0.6;if(p.type==='alliance')return !atWar(p.from,p.to)&&Math.random()<0.7;let d=p.data;return d.giveAmt*RVAL[d.give]>=d.getAmt*RVAL[d.get]}
+function submitProposal(p){
+ let B=nation(p.to);addProposal(p);
+ if(ownerOf(p.to)){toast(`📤 ${B.name}에 제안을 보냈습니다. 응답을 기다립니다.`)}
+ else{let ok=aiDecide(p),msg=resolveProposal(p,ok);toast(msg?'⚠ '+msg:ok?`✅ ${B.name}이(가) 수락했습니다!`:`❌ ${B.name}이(가) 거절했습니다.`)}
+ render()}
+function respond(id,ok){let p=state.proposals.find(x=>x.id===id&&x.status==='pending'&&x.to===state.meNation);if(!p)return toast('이미 처리되었거나 없는 제안입니다.');let msg=resolveProposal(p,ok);toast(msg?'⚠ '+msg:ok?'✅ 수락했습니다.':'거절했습니다.');render()}
+function cancelProposal(id){let p=state.proposals.find(x=>x.id===id&&x.from===state.meNation&&x.status==='pending');if(p)p.status='cancelled';render()}
+function proposeAlliance(){let n=selNation();if(!n)return;if(isAlly(state.meNation,n.id))return toast('이미 동맹입니다.');if(atWar(state.meNation,n.id))return toast('전쟁 중인 국가에는 동맹을 제안할 수 없습니다.');if(state.proposals.some(p=>p.type==='alliance'&&p.status==='pending'&&p.from===state.meNation&&p.to===n.id))return toast('이미 제안을 보냈습니다.');submitProposal({type:'alliance',from:state.meNation,to:n.id})}
+function breakAlliance(id){state.alliances=state.alliances.filter(x=>!((x.a===state.meNation&&x.b===id)||(x.b===state.meNation&&x.a===id)));toast('동맹을 해제했습니다.');render()}
+function supportWar(id){let me=nation(state.meNation),t=nation(id);if(!isAlly(me.id,id))return toast('동맹국에게만 지원할 수 있습니다.');if(me.cash<500)return toast('군사 지원 비용 500억이 부족합니다.');me.cash-=500;t.mil=Math.min(100,t.mil+3);toast(`🛡 ${t.name}에 군사 지원 (군사력 +3)`);render()}
+function declareWar(force){let n=selNation();if(!n)return;let me=state.meNation;if(atWar(n.id,me))return toast('이미 전쟁 중입니다.');if(isAlly(n.id,me))return toast('동맹국에는 선전포고할 수 없습니다. 먼저 동맹을 해제하세요.');
+ if(force!==true&&rankIdx(n)-rankIdx(nation(me))>=2)return open(`<h2>⚠ 선전포고 경고</h2><div class="card">${matchupText(nation(me),n)}<p>${n.flag} ${n.name}의 군인 등급이 2단계 이상 높습니다. 선전포고하면 <b>즉시 패배</b>하고 배상금을 냅니다.</p></div><div class="grid2"><button class="danger" onclick="closeModal();declareWar(true)">그래도 선전포고</button><button onclick="closeModal()">취소</button></div>`);
+ startWar(me,n.id);state.tab='war';render();if(atWar(me,n.id))toast(n.name+'에 선전포고했습니다.')}
+function proposeCeasefire(o){let me=state.meNation;if(!atWar(me,o))return toast('전쟁 중이 아닙니다.');if(state.proposals.some(p=>p.type==='ceasefire'&&p.status==='pending'&&p.from===me&&p.to===o))return toast('이미 휴전을 제안했습니다. 응답을 기다리세요.');submitProposal({type:'ceasefire',from:me,to:o})}
+function peace(a,b){proposeCeasefire(a===state.meNation?b:a)}
+function trade(){
+ let n=selNation();if(!n)return;let me=nation(state.meNation);
+ let opts=sel=>Object.entries(RES).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
+ open(`<h2>💰 ${n.flag} ${n.name}과 무역</h2><p class="muted">나: 자금 ${me.cash.toLocaleString()}억 · 식량 ${me.food} · 에너지 ${me.energy}<br>${n.name}: 자금 ${n.cash.toLocaleString()}억 · 식량 ${n.food} · 에너지 ${n.energy}</p><div class="field">내가 줄 것<select id="tgive">${opts('cash')}</select><input id="tgiveAmt" type="number" min="0" value="500"></div><div class="field">받을 것 (0이면 선물)<select id="tget">${opts('food')}</select><input id="tgetAmt" type="number" min="0" value="0"></div><p class="muted">${ownerOf(n.id)?'상대 플레이어가 수락해야 성사됩니다.':'AI 국가는 가치가 맞으면 바로 수락합니다. (식량·에너지 1 = 자금 50억 기준)'}</p><div class="grid2"><button class="primary" onclick="sendTrade()">제안 보내기</button><button onclick="closeModal()">취소</button></div>`)}
+function sendTrade(){
+ let n=nation(state.selected),me=nation(state.meNation),give=$('tgive').value,get=$('tget').value,ga=Math.floor(+$('tgiveAmt').value||0),ra=Math.floor(+$('tgetAmt').value||0);
+ if(!n||n.id===me.id)return toast('상대 국가를 선택하세요.');if(ga<0||ra<0||ga+ra<=0)return toast('수량을 입력하세요.');if(me[give]<ga)return toast(`내 ${RES[give]}이(가) 부족합니다.`);
+ closeModal();submitProposal({type:'trade',from:me.id,to:n.id,data:{give,giveAmt:ga,get,getAmt:ra}})}
+/* 1:1 대화 */
+let dmOpen=null;
+function dmLog(){let me=state.meNation,o=dmOpen;return state.dms.filter(m=>(m.a===me&&m.b===o)||(m.a===o&&m.b===me)).map(m=>`<div class="dm ${m.a===me?'mine':''}">${esc(m.t)}</div>`).join('')||'<div class="muted">대화를 시작해 보세요.</div>'}
+function privateChat(){let n=selNation();if(!n)return;dmOpen=n.id;open(`<h2>💬 ${n.flag} ${n.name}과 1:1 대화</h2><div id="dmlog" class="chatlog" style="height:260px;border:1px solid var(--line);border-radius:9px;padding:8px">${dmLog()}</div><div class="chatbox"><input id="dmmsg" maxlength="200" placeholder="메시지 (Enter로 전송)" onkeydown="if(event.key==='Enter')sendDm()"><button onclick="sendDm()">전송</button></div><button onclick="dmOpen=null;closeModal()">닫기</button>`);dmRefresh();setTimeout(()=>{let i=$('dmmsg');i&&i.focus()},50)}
+function sendDm(){let i=$('dmmsg'),t=i.value.trim();if(!t||!dmOpen)return;state.dms.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),a:state.meNation,b:dmOpen,t});if(state.dms.length>300)state.dms.splice(0,state.dms.length-300);i.value='';dmRefresh();renderPanel()}
+function dmRefresh(){let l=$('dmlog');if(!l||!dmOpen||$('modal').classList.contains('hidden'))return;l.innerHTML=dmLog();l.scrollTop=l.scrollHeight}
+const LAB={alliance:'동맹',trade:'무역',ceasefire:'휴전'};
+/* 받은 제안 팝업: 국가를 보여주고 수락/거절 */
+let popSeen={};
+function popText(p){let d=p.data;if(p.type==='ceasefire')return '<b>휴전</b>을 제안했습니다.<br>휴전하시겠습니까?';if(p.type==='alliance')return '<b>동맹</b>을 제안했습니다.<br>동맹을 맺으시겠습니까?';return `<b>무역</b>을 제안했습니다.<br>상대가 줄 것: <b>${d.giveAmt} ${RES[d.give]}</b><br>내가 줄 것: <b>${d.getAmt} ${RES[d.get]}</b>`}
+function showProposalPopup(){
+ let el=$('propPop'),p=state.screen==='game'?state.proposals.find(x=>x.to===state.meNation&&x.status==='pending'&&Date.now()-x.t<300000&&!popSeen[x.id]):null;
+ if(!p){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='propPop';el.className='modal';el.style.zIndex=70;document.body.append(el)}
+ let f=nation(p.from);
+ el.innerHTML=`<div class="box" style="width:min(420px,94vw);text-align:center"><div style="font-size:60px">${f.flag}</div><h2 style="margin:4px 0">${f.name}</h2><p>${popText(p)}</p><div class="grid2"><button class="ok" onclick="popRespond('${p.id}',true)">✅ 수락</button><button class="danger" onclick="popRespond('${p.id}',false)">❌ 거절</button></div><button style="margin-top:8px;width:100%" onclick="popLater('${p.id}')">나중에 결정</button></div>`}
+function popRespond(id,ok){popSeen[id]=1;respond(id,ok);showProposalPopup()}
+function popLater(id){popSeen[id]=1;showProposalPopup()}
+window.WN_pre=()=>({pro:Object.fromEntries(state.proposals.map(p=>[p.id,p.status])),dm:Object.fromEntries(state.dms.map(m=>[m.id,1])),log:Object.fromEntries(state.warLog.map(e=>[e.id,1]))});
+window.WN_post=pre=>{if(!pre)return;let me=state.meNation;
+ state.proposals.forEach(p=>{if(!(p.id in pre.pro)&&p.to===me&&p.status==='pending'){}else if(p.from===me&&pre.pro[p.id]==='pending'&&p.status!=='pending')toast(`${rname(p.to)}: ${LAB[p.type]||''} 제안 ${ST[p.status]||p.status}`)});
+ state.dms.forEach(m=>{if(!(m.id in pre.dm)&&m.b===me&&!(dmOpen===m.a&&!$('modal').classList.contains('hidden')))toast(`💬 ${rname(m.a)}: ${m.t.slice(0,40)}`)});state.warLog.forEach(e=>{if(!(e.id in pre.log))announceWar(e)});dmRefresh();showProposalPopup()};
+/* 전체 채팅 */
+function send(){let i=$('msg');if(!i)return;let x=i.value.trim();if(!x)return;state.messages.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),n:state.meNation,t:x});if(state.messages.length>100)state.messages.splice(0,state.messages.length-100);i.value='';renderPanel();let j=$('msg');j&&j.focus()}
+function admin(){open(`<h2>🔧 HOST ADMIN / CHEAT</h2><p class="muted">해당 게임방에서만 작동하는 가상 관리자 기능</p><div class="field">대상 국가<select id="adm">${nations.map(n=>`<option value="${n.id}">${n.flag} ${n.name}</option>`).join('')}</select></div><div class="grid2"><button onclick="admMoney()">💰 돈 +1조</button><button onclick="admStats()">⚔ 능력치 100</button><button onclick="admWar()">⚔ 전쟁 강제</button><button onclick="admPeace()">🕊 전쟁 종료</button><button onclick="admDate()">🕐 날짜 변경</button><button onclick="closeModal()">닫기</button></div>`)}
+function admMoney(){nation($('adm').value).cash+=100000;toast('가상 자금 생성 완료')}
+function admStats(){let n=nation($('adm').value);n.eco=n.ind=n.tech=n.mil=n.stab=100;toast('능력치 변경 완료');render()}
+function admWar(){let id=$('adm').value;if(id!==state.meNation&&!state.wars.some(w=>w.a===state.meNation&&w.b===id))state.wars.push({a:state.meNation,b:id,front:50,da:0,db:0});closeModal();render();toast('전쟁 강제 적용')}
+function admPeace(){let id=$('adm').value;state.wars=state.wars.filter(w=>w.a!==id&&w.b!==id);closeModal();render();toast('전쟁 종료')}
+function admDate(){let y=+prompt('게임 연도',state.date);if(y){state.date=y;closeModal();render()}}
+function settings(){open(`<h2>⚙ 게임 설정</h2><div class="card"><h3>🌐 멀티플레이 서버</h3><p class="muted">Render 등에 배포한 서버 주소를 입력하세요. 비워 두면 이 페이지를 연 서버(또는 같은 브라우저의 다른 탭)를 사용합니다.</p><div class="field">서버 주소<input id="srvUrl" placeholder="https://내서버.onrender.com" autocomplete="off" value="${esc(Online.getServer())}"></div><div id="srvStat" class="muted" style="margin-bottom:8px"></div><div class="grid2"><button class="primary" onclick="saveServer()">저장</button><button onclick="testServer()">연결 확인</button></div></div><button onclick="closeModal()">닫기</button>`)}
+function saveServer(){try{Online.setServer($('srvUrl').value);$('srvStat').textContent=Online.getServer()?'✅ 저장했습니다: '+Online.getServer():'✅ 저장했습니다. (이 페이지를 연 서버 사용)'}catch(e){$('srvStat').textContent='⚠ '+e.message}}
+async function testServer(){let st=$('srvStat');try{Online.setServer($('srvUrl').value)}catch(e){return st.textContent='⚠ '+e.message}st.textContent='연결 중… (무료 서버는 최대 1분 걸릴 수 있어요)';try{let j=await Online.test();st.textContent=`✅ 연결됨 (${j.ms}ms) · 방 ${j.rooms}개 · 접속자 ${j.clients}명`}catch(e){st.textContent='⚠ 연결 실패: '+(e&&e.name==='AbortError'?'시간 초과':'서버 주소와 서버 실행 상태를 확인하세요')}}
+function help(){open('<h2>❓ 도움말</h2><p>방을 만들면 6자리 방 코드가 생깁니다. 친구는 "방 참가하기"에서 코드를 입력해 들어옵니다. 국가를 선택하고 준비하면 방장이 게임을 시작할 수 있습니다. 지도에서 국가를 클릭해 외교·무역·전쟁을 진행하세요.</p><button onclick="closeModal()">닫기</button>')}
+function draw(){let c=$('canvas');if(!c)return;let r=c.getBoundingClientRect(),w=Math.max(50,r.width),h=Math.max(50,r.height),d=devicePixelRatio||1;c.width=w*d;c.height=h*d;let x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.fillStyle='#071522';x.fillRect(0,0,w,h);x.strokeStyle='#15364d';for(let i=0;i<w;i+=45){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}for(let j=0;j<h;j+=45){x.beginPath();x.moveTo(0,j);x.lineTo(w,j);x.stroke()}x.lineWidth=1.5;state.alliances.forEach(al=>{let A=nation(al.a),B=nation(al.b);if(!A||!B)return;x.strokeStyle='#49d18c';x.beginPath();x.moveTo(A.x*w,A.y*h);x.lineTo(B.x*w,B.y*h);x.stroke()});x.setLineDash([6,4]);state.wars.forEach(wr=>{let A=nation(wr.a),B=nation(wr.b);if(!A||!B)return;x.strokeStyle='#e15b72';x.beginPath();x.moveTo(A.x*w,A.y*h);x.lineTo(B.x*w,B.y*h);x.stroke()});x.setLineDash([]);nations.forEach(n=>{let K=Math.min(1,Math.max(.55,w/800)),px=n.x*w,py=n.y*h,rr=(11+Math.sqrt(n.pop)*.22)*K,at=state.wars.some(z=>z.a===n.id||z.b===n.id);x.beginPath();x.arc(px,py,rr,0,Math.PI*2);x.fillStyle=n.id===state.meNation?'#087ea7':at?'#7c2946':'#214d68';x.fill();x.lineWidth=n.id===state.selected?3:1;x.strokeStyle=n.id===state.selected?'#fff':'#6590aa';x.stroke();x.textAlign='center';x.font=Math.round(rr*1.25)+'px sans-serif';x.fillStyle='#fff';x.fillText(n.flag,px,py+rr*.42);if(w>=640||n.id===state.meNation||n.id===state.selected||at){x.font=Math.round(10*K+2)+'px system-ui';x.fillText(n.name,px,py+rr+11*K+3)}})}
+document.addEventListener('click',e=>{if(e.target.id==='modal')closeModal();if(e.target.id==='canvas'&&state.screen==='game'){let r=e.target.getBoundingClientRect(),w=Math.max(50,r.width),hh=Math.max(50,r.height),cx=(e.clientX-r.left)*(w/r.width),cy=(e.clientY-r.top)*(hh/r.height),best=null,bd=1e9;nations.forEach(n=>{let rr=Math.max((11+Math.sqrt(n.pop)*.22)*Math.min(1,Math.max(.55,w/800)),15),d=Math.hypot(n.x*w-cx,n.y*hh-cy);if(d<=rr+4&&d<bd){bd=d;best=n}});if(best){state.selected=best.id;render()}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+window.addEventListener('resize',()=>{if(state.screen==='game')draw()});
+render();
+setInterval(()=>{if(state.screen==='game'&&!state.paused&&Online.isHostPlayer()){state.day++;if(state.day>30){state.day=1;state.date++}warTick();renderPanel();draw()}},5000);
+</script>
+<script>
+/* === addon_systems.js (확장 시스템) === */
+(() => {
+'use strict';
+const X=window.WN_EXTRA||(window.WN_EXTRA={});
+const RANKS=['희귀','에픽','신화','전설','마스터'];
+const RATES=[['희귀',69.99],['에픽',20],['신화',7],['전설',3],['마스터',0.01]];
+const POWER={희귀:1,에픽:2,신화:3,전설:4,마스터:5};
+const INCOME=[3,6,9,12,16,20,25,30,36,42,50,58,66,74,80,85];
+const money=v=>`${Math.floor(v||0).toLocaleString()}억`;
+const me=()=>nation(state.meNation);
+const isRoomHost=()=>!!(state.room&&state.room.players&&state.room.players.some(p=>p.id===state.me&&p.host));
+const isHost=()=>isRoomHost()&&!!state.room.cheat;
+function ensure(n){if(!n)return;if(!n.extra)n.extra={factory:1,factoryCost:100,factoryChance:100,soldier:null,debt:0};if(n.extra.soldier===undefined)n.extra.soldier=null;}
+nations.forEach(ensure);
+X.soldiers=X.soldiers||{};
+const skey=()=>'WN_REBUILT_SOLDIERS_'+(state.room?state.room.id:'');
+X.loadSoldiers=()=>{try{const o=JSON.parse(localStorage.getItem(skey())||'{}');nations.forEach(n=>{ensure(n);if(o[n.id]&&RANKS.includes(o[n.id]))n.extra.soldier=o[n.id]})}catch{}};
+function save(){try{localStorage.setItem(skey(),JSON.stringify(nations.reduce((o,n)=>(ensure(n),o[n.id]=n.extra.soldier,o),{})))}catch{}}
+function drawRank(){let r=Math.random()*100,s=0;for(const [a,p] of RATES){s+=p;if(r<s)return a}return '희귀'}
+X.soldierBattle=(a,b)=>POWER[a]===POWER[b]?0:(POWER[a]>POWER[b]?1:-1);
+X.gacha=()=>{let n=me();ensure(n);if(n.cash<1000)return toast('군인 뽑기 비용 1000억이 부족합니다.');n.cash-=1000;const prev=rankName(n),r=drawRank();n.extra.soldier=r;X.last={prev,r};save();X.soldierPanel();render()};
+const RCOL={"희귀": "#9fb4c7", "에픽": "#b36cff", "신화": "#ff7ad9", "전설": "#ffb62e", "마스터": "#ff4d4d"};
+const rkBox=r=>r?`<div class="rk" style="color:${RCOL[r]};border-color:${RCOL[r]}">🎖 ${r}</div>`:'<div class="rk muted">군인 없음</div>';
+X.soldierPanel=reset=>{if(reset===true)X.last=null;let n=me();ensure(n);const L=X.last;open(`<h2>🎖 군인 뽑기</h2><p>1회 비용: <b>1000억</b> · 보유 자금: <b>${money(n.cash)}</b></p><p class="muted">뽑을 때마다 지금 군인이 새로 뽑힌 군인으로 <b>교체</b>됩니다.</p><div class="grid2">${RATES.map(x=>`<div class="metric" style="color:${RCOL[x[0]]}">${x[0]}<br><b>${x[1]}%</b></div>`).join('')}</div><h3>${L?'🎲 이번 결과':'현재 군인'}</h3>${rkBox(rankName(n))}<p class="muted" style="text-align:center">${n.extra.soldier?'':'(기본 등급: 모든 나라는 희귀로 시작)'}</p>${L?`<p class="muted" style="text-align:center">${L.prev?'이전: '+L.prev+' → ':'처음 획득 → '}<b style="color:${RCOL[L.r]}">${L.r}</b>${L.prev&&POWER[L.r]>POWER[L.prev]?' ⬆ 상승!':L.prev&&POWER[L.r]<POWER[L.prev]?' ⬇ 하락':L.prev?' (동급)':''}</p>`:''}<p class="muted">⚔ 전쟁: 등급이 높을수록 더 큰 피해를 줍니다. 같은 등급은 30일 뒤 국민 피해 통계로 승패가 갈리고, <b>2등급 이상 차이면 즉시 승패</b>가 결정됩니다.</p><button class="primary" onclick="WN_EXTRA.gacha()">🎖 1000억으로 뽑기</button><button onclick="closeModal()">닫기</button>`)};
+X.hostGacha=rank=>{if(!isHost())return toast('방장 권한이 필요합니다.');let n=nation(document.getElementById('adm2').value);ensure(n);n.extra.soldier=rank;save();toast(`🎖 ${n.name}의 군인을 ${rank}(으)로 교체했습니다.`);render()};
+// Replace the game's original admin dialog with a real host-only expanded admin dialog.
+window.admin=function(){if(!isHost())return toast('🔒 방장만 HOST ADMIN을 사용할 수 있습니다.');const opt=(sel)=>nations.map(n=>`<option value="${n.id}" ${n.id===sel?'selected':''}>${n.flag} ${n.name}</option>`).join('');const other=nations.find(n=>n.id!==state.meNation).id;open(`<h2>🔧 HOST ADMIN / CHEAT</h2><div class="card"><h3>⚔ 강제 전쟁 / 휴전</h3><p class="muted">두 나라를 골라 강제로 전쟁을 시작하거나 끝냅니다.</p><div class="field">국가 1<select id="admA">${opt(state.meNation)}</select></div><div class="field">국가 2<select id="admB">${opt(other)}</select></div><div class="grid2"><button class="danger" onclick="WN_EXTRA.hostWar()">⚔ 강제 전쟁</button><button onclick="WN_EXTRA.hostPeace()">🕊 두 나라 휴전</button></div></div><div class="card"><h3>🛠 대상 국가 설정</h3><div class="field">대상 국가<select id="adm2">${opt(state.meNation)}</select></div><div class="field">지급 금액(억)<input id="admMoney2" type="number" min="0" value="1000"></div><div class="field">게임 연도<input id="admYear" type="number" value="${state.date}"></div><div class="grid2"><button onclick="WN_EXTRA.hostMoney()">💰 돈 지급</button><button onclick="WN_EXTRA.hostStats()">📈 능력치 100</button><button onclick="WN_EXTRA.hostPeaceAll()">🕊 대상의 모든 전쟁 종료</button><button onclick="WN_EXTRA.hostFactory()">🏭 공장 -1</button><button onclick="WN_EXTRA.hostDate()">🕐 날짜 변경</button>${RANKS.map(r=>`<button onclick="WN_EXTRA.hostGacha('${r}')">🎖 ${r} 지급</button>`).join('')}</div></div><button onclick="closeModal()">닫기</button>`)};
+X.hostMoney=()=>{if(!isHost())return;let n=nation(document.getElementById('adm2').value),a=Math.floor(Number(document.getElementById('admMoney2').value||0));if(a<0)return;n.cash+=a;toast(`💰 ${n.name} +${money(a)}`);render()};
+X.hostStats=()=>{if(!isHost())return;let n=nation(document.getElementById('adm2').value);n.eco=n.ind=n.tech=n.mil=n.stab=100;toast(`${n.name} 능력치 100 적용`);render()};
+X.hostWar=()=>{if(!isHost())return;let a=document.getElementById('admA').value,b=document.getElementById('admB').value;if(a===b)return toast('서로 다른 두 나라를 선택하세요.');if(state.wars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return toast('이미 전쟁 중입니다.');state.alliances=state.alliances.filter(x=>!((x.a===a&&x.b===b)||(x.a===b&&x.b===a)));startWar(a,b);toast(`⚔ ${nation(a).name} vs ${nation(b).name} 강제 전쟁 시작`);render()};
+X.hostPeace=()=>{if(!isHost())return;let a=document.getElementById('admA').value,b=document.getElementById('admB').value,n=state.wars.length;state.wars=state.wars.filter(w=>!((w.a===a&&w.b===b)||(w.a===b&&w.b===a)));toast(state.wars.length<n?`🕊 ${nation(a).name} - ${nation(b).name} 휴전`:'두 나라는 전쟁 중이 아닙니다.');render()};
+X.hostPeaceAll=()=>{if(!isHost())return;let id=document.getElementById('adm2').value;state.wars=state.wars.filter(w=>w.a!==id&&w.b!==id);toast(`🕊 ${nation(id).name}의 모든 전쟁 종료`);render()};
+X.hostFactory=()=>{if(!isHost())return;let n=nation(document.getElementById('adm2').value);ensure(n);n.extra.factory=Math.max(1,n.extra.factory-1);toast(`🏭 ${n.name} 공장 레벨 -1`);render()};
+X.hostDate=()=>{if(!isHost())return;let y=Math.floor(+document.getElementById('admYear').value);if(!y)return toast('연도를 입력하세요.');state.date=y;toast('🕐 '+y+'년으로 변경');render()};
+// Add a visible soldier button to the nation panel without replacing the game's original panel.
+const oldPanel=window.renderPanel;
+window.renderPanel=function(){oldPanel.apply(this,arguments);if(state.screen!=='game'||state.tab!=='nation')return;let p=document.getElementById('panel');if(!p||document.getElementById('wnGachaCard'))return;let n=me();ensure(n);let c=document.createElement('div');c.className='card';c.id='wnGachaCard';c.innerHTML=`<h3>🎖 군인 시스템</h3><p class="muted">현재 군인: <b style="color:${RCOL[rankName(n)]||'inherit'}">${rankLabel(n)}</b> · 1000억으로 뽑으면 새 군인으로 교체됩니다.</p><button class="primary" onclick="WN_EXTRA.soldierPanel(true)">🎖 군인 뽑기</button>`;p.appendChild(c)};
+// The original game only shows its admin icon when the room's cheat checkbox is on.
+// Add a separate host button after the game header is rendered, so host permission is actually visible.
+const oldGame=window.game;
+window.game=function(){oldGame.apply(this,arguments);if(!isHost())return;let top=document.querySelector('.top');if(top&&!document.getElementById('wnHostAdmin')){let b=document.createElement('button');b.id='wnHostAdmin';b.className='danger';b.textContent='🔧 관리자';b.onclick=()=>window.admin();top.appendChild(b)}};
+// Patch the actual function used by render(): because function declarations are globals,
+// make sure the render path calls our visible host control even if game() was captured.
+const oldRender=window.render;
+window.render=function(){oldRender.apply(this,arguments);if(state.screen==='game'&&isHost()){setTimeout(()=>{let top=document.querySelector('.top');if(top&&!document.getElementById('wnHostAdmin')){let b=document.createElement('button');b.id='wnHostAdmin';b.className='danger';b.textContent='🔧 관리자';b.onclick=()=>window.admin();top.appendChild(b)}},0)}};
+setInterval(()=>{if(state.screen!=='game'||state.paused||!isRoomHost())return;/* factory income every 150 sec */X._f=(X._f||Date.now());if(Date.now()-X._f>=150000){X._f=Date.now();nations.forEach(n=>{ensure(n);n.cash+=INCOME[n.extra.factory-1]||3});toast('🏭 공장 생산 수익 지급');render()}},1000);
+})();
+</script>
+<script>
+/* === online.js (방 코드 접속) === */
+(() => {
+'use strict';
+/* 방 코드 기반 온라인 모듈.
+   - server.js 로 접속(http://...)하면 SSE 릴레이를 통해 서로 다른 기기끼리 연결됩니다.
+   - index.html 을 그냥 열면(또는 서버가 없으면) 같은 브라우저의 다른 탭끼리 BroadcastChannel 로 연결됩니다. */
+const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const genCode = () => Array.from({ length: 6 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
+const genId = () => 'P' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+let base = '';   // 서버 주소. 비어 있으면 이 페이지를 연 서버(같은 주소)를 사용
+try {
+  const q = new URLSearchParams(location.search).get('server');
+  if (q) localStorage.setItem('wn_server', q);
+  base = String(localStorage.getItem('wn_server') || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^\s]+$/.test(base)) base = '';
+} catch {}
+const api = p => base + p;
+let sendQ = Promise.resolve(), syncTimer = null, wasDown = false, reopenTimer = null;
+let code = null, id = null, bc = null, es = null, serverOk = null, pending = null, takenFlag = false, last = '';
+const O = { mode: 'local', genCode, genId, online: true };
+window.Online = O;
+
+const isHostPlayer = () => !!(state.room && state.room.players && state.room.players.some(p => p.id === state.me && p.host));
+O.isHostPlayer = isHostPlayer;
+
+async function detect() {
+  if (serverOk === true) return true;
+  if (!base && !/^https?:$/.test(location.protocol)) return false;      // 서버 주소도 없고 file:// 로 연 경우
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), base ? 65000 : 6000);
+  if (base) toast('🌐 서버에 연결 중… (무료 서버는 깨어나는 데 최대 1분 걸릴 수 있어요)');
+  try {
+    const r = await fetch(api('/api/ping'), { cache: 'no-store', signal: ctl.signal });
+    serverOk = r.ok && (await r.text()).trim() === 'wn-ok';
+  } catch { serverOk = false; }
+  clearTimeout(t);
+  return serverOk;
+}
+const roomInfo = async c => { try { const r = await fetch(api('/api/room?code=' + encodeURIComponent(c)), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; } };
+
+O.getServer = () => base;
+O.setServer = u => {
+  u = String(u || '').trim().replace(/\/+$/, '');
+  if (u && !/^https?:\/\/[^\s]+$/.test(u)) throw new Error('주소는 http:// 또는 https:// 로 시작해야 합니다.');
+  base = u; serverOk = null;
+  try { u ? localStorage.setItem('wn_server', u) : localStorage.removeItem('wn_server'); } catch {}
+};
+O.test = async () => {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 65000), t0 = Date.now();
+  try {
+    const r = await fetch(api('/health'), { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(); j.ms = Date.now() - t0; return j;
+  } finally { clearTimeout(t); }
+};
+
+function disconnect() {
+  clearTimeout(reopenTimer); wasDown = false;
+  try { if (es) es.close(); } catch {}
+  try { if (bc) bc.close(); } catch {}
+  es = bc = null;
+}
+
+// 서버(SSE) 연결. 끊기면 자동으로 다시 연결하고, 다시 붙으면 방/게임 상태를 재동기화
+function openStream(first) {
+  return new Promise((res, rej) => {
+    let done = !first;
+    const t = first ? setTimeout(() => { if (!done) { done = true; try { es.close(); } catch {} rej(new Error('서버에 연결할 수 없습니다.')); } }, base ? 65000 : 8000) : null;
+    const mine = es = new EventSource(api('/api/events?code=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id)));
+    mine.onopen = () => {
+      if (!done) { done = true; clearTimeout(t); res(); }
+      if (wasDown) { wasDown = false; O.online = true; toast('✅ 서버에 다시 연결되었습니다.'); resync(); }
+    };
+    mine.onmessage = e => { try { onMsg(JSON.parse(e.data)); } catch (x) { console.error(x); } };
+    mine.onerror = () => {
+      if (!done) { done = true; clearTimeout(t); try { mine.close(); } catch {} rej(new Error('서버에 연결할 수 없습니다.')); return; }
+      if (mine !== es) return;
+      if (!wasDown) { wasDown = true; O.online = false; toast('⚠ 서버 연결이 끊겼습니다. 다시 연결 중…'); }
+      if (mine.readyState === 2) { clearTimeout(reopenTimer); reopenTimer = setTimeout(() => { if (code && mine === es) openStream(false); }, 3000); }   // 브라우저가 포기한 경우 직접 재연결
+    };
+  });
+}
+
+async function connect(c, myId) {
+  disconnect();
+  code = c; id = myId;
+  if (await detect()) {
+    O.mode = 'server';
+    await openStream(true);
+  } else {
+    if (base) throw new Error('서버에 연결할 수 없습니다. ⚙ 게임 설정에서 서버 주소를 확인하세요.');
+    O.mode = 'local';
+    try {
+      bc = new BroadcastChannel('wn_room_' + c);
+      bc.onmessage = e => { if (e.data && e.data.from !== id) onMsg(e.data); };
+    } catch { bc = null; O.mode = 'solo'; }
+  }
+}
+
+function resync() {
+  if (!code || !state.room) return;
+  if (isHostPlayer()) { bcastRoom(); if (state.room.started) { last = ''; flush(); } }
+  else send({ t: 'resync' });
+}
+
+function send(msg) {
+  msg.from = id;
+  if (!code) return;
+  if (O.mode === 'server') {
+    // 요청이 서로 앞지르지 않도록 한 줄로 순서대로 전송
+    const url = api('/api/send?code=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id)), body = JSON.stringify(msg);
+    sendQ = sendQ.then(() => fetch(url, { method: 'POST', body, keepalive: true })).catch(() => {});
+  } else if (bc) { bc.postMessage(msg); }
+}
+
+const pub = r => { const c = JSON.parse(JSON.stringify(r)); c.hasPass = !!r.pass; delete c.pass; return c; };
+const bcastRoom = () => send({ t: 'room', room: pub(state.room) });
+
+/* ---------- 방 만들기 / 참가 ---------- */
+O.host = async room => {
+  if (await detect()) { const ri = await roomInfo(room.id); if (ri && ri.exists) throw new Error('이미 사용 중인 방 코드입니다. 다른 코드를 사용하세요.'); }
+  await connect(room.id, state.me);
+  takenFlag = false;
+  send({ t: 'probe' });
+  await new Promise(r => setTimeout(r, 500));
+  if (takenFlag) { disconnect(); code = null; throw new Error('이미 사용 중인 방 코드입니다.'); }
+};
+
+O.join = async (rawCode, pass, name) => {
+  const c = norm(rawCode);
+  if (c.length < 4) throw new Error('방 코드를 올바르게 입력하세요.');
+  const myId = genId();
+  if (await detect()) { const ri = await roomInfo(c); if (ri && !ri.exists) throw new Error('방을 찾을 수 없습니다. 코드를 확인하세요.'); }
+  await connect(c, myId);
+  if (O.mode === 'solo') { code = null; throw new Error('이 환경에서는 방 참가가 막혀 있습니다. node server.js 로 실행한 주소(http://...)로 접속하세요.'); }
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => { pending = null; disconnect(); code = null; rej(new Error('방을 찾을 수 없습니다. 코드를 확인하세요.')); }, 3000);
+    pending = {
+      myId,
+      ok: room => { clearTimeout(t); pending = null; state.room = room; state.me = myId; res(); },
+      fail: msg => { clearTimeout(t); pending = null; disconnect(); code = null; rej(new Error(msg)); }
+    };
+    send({ t: 'join_req', player: { id: myId, name }, pass });
+  });
+};
+
+O.pushPlayer = () => {
+  if (!code) return;
+  if (isHostPlayer()) return bcastRoom();
+  const p = state.room.players.find(x => x.id === state.me);
+  send({ t: 'player_update', player: { id: p.id, nation: p.nation, ready: p.ready } });
+};
+
+O.hostStart = () => {
+  state.room.started = true;
+  if (window.WN_EXTRA && WN_EXTRA.loadSoldiers) WN_EXTRA.loadSoldiers();
+  last = '';
+  send({ t: 'start', room: pub(state.room) });
+};
+
+O.leave = () => {
+  try { if (code) send(isHostPlayer() ? { t: 'closed' } : { t: 'leave', pid: state.me }); } catch {}
+  disconnect();
+  location.reload();
+};
+addEventListener('pagehide', () => {
+  if (!code || !state.room) return;
+  const m = isHostPlayer() ? { t: 'closed', from: id } : { t: 'leave', pid: state.me, from: id };
+  if (O.mode === 'server') { try { navigator.sendBeacon(api('/api/send?code=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id)), JSON.stringify(m)); } catch {} }
+  else if (bc) { try { bc.postMessage(m); } catch {} }
+});
+
+/* ---------- 수신 ---------- */
+function onMsg(m) {
+  if (!m || !m.t) return;
+  const host = isHostPlayer();
+  switch (m.t) {
+    case 'probe': if (host) send({ t: 'taken' }); break;
+    case 'resync': if (host && state.room) { bcastRoom(); if (state.room.started) { last = ''; flush(); } } break;
+    case 'server_closing': toast('🔄 서버가 재시작됩니다. 잠시 후 자동으로 다시 연결됩니다.'); break;
+    case 'peer_gone': {
+      const r = state.room; if (!r || !m.pid) break;
+      if (host) {
+        const p = r.players.find(x => x.id === m.pid);
+        if (p && !p.host) { r.players = r.players.filter(x => x.id !== m.pid); bcastRoom(); if (state.screen === 'lobby') render(); toast('📴 ' + p.name + ' 님의 연결이 끊겨 퇴장 처리되었습니다.'); }
+      } else if (m.pid === r.host) { toast('📴 방장의 연결이 끊겨 방이 닫힙니다.'); setTimeout(() => location.reload(), 2500); }
+      break;
+    }
+    case 'taken': takenFlag = true; break;
+    case 'join_req': {
+      if (!host || !m.player) break;
+      const r = state.room;
+      const deny = why => send({ t: 'join_err', to: m.player.id, why });
+      if (r.players.some(p => p.id === m.player.id)) { bcastRoom(); break; }
+      if (r.started) return deny('이미 시작된 방입니다.');
+      if (r.players.length >= r.max) return deny('방이 가득 찼습니다.');
+      if (r.privacy === 'private' && String(m.pass || '') !== r.pass) return deny('비밀번호가 틀렸습니다.');
+      r.players.push({ id: String(m.player.id), name: String(m.player.name || '플레이어').slice(0, 20), nation: null, ready: false, host: false });
+      bcastRoom();
+      if (state.screen === 'lobby') render();
+      toast('👤 ' + m.player.name + ' 님이 입장했습니다.');
+      break;
+    }
+    case 'join_err': if (pending && m.to === pending.myId) pending.fail(m.why); break;
+    case 'player_update': {
+      if (!host || !m.player) break;
+      const p = state.room.players.find(x => x.id === m.player.id);
+      if (p && !p.host) {
+        const n = m.player.nation;
+        if (n && nation(n) && !state.room.players.some(x => x.nation === n && x.id !== p.id)) { p.nation = n; p.ready = !!m.player.ready; }
+        else if (!n) { p.nation = null; p.ready = false; }
+      }
+      bcastRoom();
+      if (state.screen === 'lobby') render();
+      break;
+    }
+    case 'leave': {
+      if (!host) break;
+      const r = state.room, p = r.players.find(x => x.id === m.pid);
+      if (!p || p.host) break;
+      r.players = r.players.filter(x => x.id !== m.pid);
+      bcastRoom();
+      if (state.screen === 'lobby') render();
+      toast('👋 ' + p.name + ' 님이 나갔습니다.');
+      break;
+    }
+    case 'room': {
+      if (host) break;
+      if (pending && m.room.players.some(p => p.id === pending.myId)) { pending.ok(m.room); break; }
+      if (state.room && state.room.id === m.room.id) {
+        if (!m.room.players.some(p => p.id === state.me)) { toast('📴 연결이 오래 끊겨 방에서 제외되었습니다.'); setTimeout(() => location.reload(), 2500); break; }
+        state.room = m.room;
+        if (state.screen === 'lobby') render();
+      }
+      break;
+    }
+    case 'start': {
+      if (host || !state.room || state.room.id !== m.room.id) break;
+      state.room = m.room;
+      const me = m.room.players.find(p => p.id === state.me);
+      if (!me || !me.nation) break;
+      state.meNation = me.nation; state.selected = me.nation;
+      last = JSON.stringify(snap());           // 시작 직후 기본 상태로 방장 상태를 덮어쓰지 않게 함
+      state.screen = 'game'; render();
+      break;
+    }
+    case 'world': if (state.room) applyWorld(m.w); break;
+    case 'closed':
+      if (!host && state.room) { toast('방장이 방을 닫았습니다.'); setTimeout(() => location.reload(), 1500); }
+      break;
+  }
+}
+
+/* ---------- 월드 동기화 (마지막에 보낸 쪽이 우선) ---------- */
+const FIELDS = ['pop', 'eco', 'ind', 'tech', 'mil', 'stab', 'food', 'energy', 'cash', 'extra'];
+function snap() {
+  return {
+    nations: nations.map(n => { const o = { id: n.id }; FIELDS.forEach(k => { if (n[k] !== undefined) o[k] = n[k]; }); return o; }),
+    wars: state.wars, messages: state.messages, date: state.date, day: state.day,
+    alliances: state.alliances, proposals: state.proposals, dms: state.dms, warLog: state.warLog
+  };
+}
+function sync() {
+  if (!code || !state.room || !state.room.started || syncTimer) return;
+  syncTimer = setTimeout(() => { syncTimer = null; flush(); }, 10);   // 같은 순간의 변경은 한 번에 묶어서 전송
+}
+function flush() {
+  if (!code || !state.room || !state.room.started) return;
+  const s = JSON.stringify(snap());
+  if (s === last) return;
+  last = s;
+  send({ t: 'world', w: JSON.parse(s) });
+}
+const mergeById = (local, remote, cap) => {
+  const m = new Map();
+  [...(local || []), ...(remote || [])].forEach(x => {
+    const o = m.get(x.id);
+    if (!o) m.set(x.id, x);
+    else if (x.status && x.status !== 'pending' && o.status === 'pending') m.set(x.id, x);
+  });
+  return [...m.values()].sort((a, b) => (a.ts || a.t || 0) - (b.ts || b.t || 0)).slice(-cap);
+};
+function applyWorld(w) {
+  const pre = window.WN_pre ? window.WN_pre() : null;
+  const L = { messages: state.messages, dms: state.dms, proposals: state.proposals, warLog: state.warLog };   // 로컬에만 있는 항목을 잃지 않기 위해 보관
+  w.nations.forEach(s => { const n = nation(s.id); if (n) FIELDS.forEach(k => { if (s[k] !== undefined) n[k] = s[k]; }); });
+  state.wars = w.wars || []; state.messages = w.messages || [];
+  state.date = w.date; state.day = w.day;
+  state.alliances = w.alliances || []; state.proposals = w.proposals || []; state.dms = w.dms || []; state.warLog = w.warLog || [];
+  last = JSON.stringify(snap());
+  // 메시지·1:1 대화·제안은 덮어쓰지 않고 합침 (아직 전송 안 된 내 항목 보존)
+  state.messages = mergeById(L.messages, state.messages, 100);
+  state.dms = mergeById(L.dms, state.dms, 300);
+  state.proposals = mergeById(L.proposals, state.proposals, 40);
+  state.warLog = mergeById(L.warLog, state.warLog, 12);
+  state.wars = state.wars.filter(x => !(x.id && state.warLog.some(l => l.wid === x.id)));   // 이미 끝난 전쟁이 되살아나지 않게
+  if (JSON.stringify(snap()) !== last) sync();
+  if (window.WN_post) { try { window.WN_post(pre); } catch (e) { console.error(e); } }
+  if (state.screen === 'game') {
+    const a = document.activeElement;
+    if (a && a.id === 'msg') renderPanel();            // 채팅 입력 중: 입력값을 보존하며 채팅만 갱신
+    else if (!(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) render();
+  }
+}
+O.sync = sync;
+
+// 모든 상태 변경은 render()/renderPanel()을 거치므로 거기서 변경 여부를 감지해 전송
+const oldRender = window.render;
+window.render = function () { const r = oldRender.apply(this, arguments); try { sync(); } catch (e) { console.error(e); } return r; };
+const oldPanel = window.renderPanel;
+window.renderPanel = function () { const r = oldPanel.apply(this, arguments); try { sync(); } catch (e) { console.error(e); } return r; };
+})();
+
+</script></body></html>

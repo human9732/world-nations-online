@@ -1,0 +1,9 @@
+# Render Blueprint (선택 사항): Render 대시보드에서 "New > Blueprint" 로 이 저장소를 연결하면 자동 설정됩니다.
+services:
+  - type: web
+    name: world-nations
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health

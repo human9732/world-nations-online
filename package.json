@@ -1,0 +1,14 @@
+{
+  "name": "world-nations-v4",
+  "version": "1.0.0",
+  "description": "WORLD NATIONS V4 - 방 코드로 친구와 즐기는 온라인 세계 전쟁 전략 게임",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {}
+}
